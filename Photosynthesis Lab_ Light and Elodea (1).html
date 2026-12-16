@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Photosynthesis Lab: Light and Elodea</title>
+<meta name="claude:search" content="A self-grading virtual biology lab for high school students. Students read background on photosynthesis, plan an Elodea bubble-count experiment (variables, control, constants), run trials, graph the data and write a claim-evidence-reasoning answer. Produces a score report for the teacher.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f3;--card:#fff;--ink:#1c2a21;--mut:#58685d;--acc:#2c7a4b;--line:#d3ddd4;--okb:#e2f4e8;--nob:#fbe7e4;--ok:#1d6b3b;--no:#a8322a;--tip:#fff5d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201a;--card:#1d2c24;--ink:#e6efe8;--mut:#9fb2a5;--acc:#5cbb81;--line:#35493d;--okb:#1d3b2a;--nob:#43211e;--ok:#7fd9a0;--no:#f19189;--tip:#3a3419;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14201a;--card:#1d2c24;--ink:#e6efe8;--mut:#9fb2a5;--acc:#5cbb81;--line:#35493d;--okb:#1d3b2a;--nob:#43211e;--ok:#7fd9a0;--no:#f19189;--tip:#3a3419;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:900px;margin:auto}
+h1{font-size:1.3rem;margin:0}h2{margin:.2em 0 .5em}
+nav{display:flex;gap:6px;flex-wrap:wrap;max-width:900px;margin:0 auto;padding:0 16px}
+nav button{flex:1;min-width:90px}
+main{max-width:900px;margin:12px auto 40px;padding:0 16px}
+.card,.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q{margin:10px 0}
+button,select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+textarea{width:100%;box-sizing:border-box;min-height:80px}
+.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0;cursor:pointer}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.fb{margin:6px 0 0;font-size:.95rem}.g{color:var(--ok)}.b{color:var(--no)}
+.tip{background:var(--tip);border-radius:10px;padding:10px 12px;margin:10px 0}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.wrap{overflow-x:auto}canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.big{font-size:1.6rem;font-weight:700}
+.mut{color:var(--mut)}
+</style></head><body>
+<header><h1>🌿 Photosynthesis Lab: Light and Elodea</h1>
+<label>Name: <input type="text" id="nm" placeholder="Your name" oninput="S.name=this.value"></label></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const S={name:"",data:[],ans:{},con:[],conDone:false,cer:{c:"",e:"",r:""},tab:0,cerDone:false};
+const T=["Background","1 · Plan","2 · Experiment","3 · Graph","4 · CER","5 · Results"];
+const D=[10,20,30,40,50];
+const QS={
+hyp:{t:"Which statement is a testable hypothesis for this lab?",o:["Elodea is a good plant to study.","If the lamp is moved closer to the Elodea, then it will make more bubbles per minute, because more light energy drives faster photosynthesis.","Does light affect plants?","Bubbles are interesting."],a:1,w:"A hypothesis is an If…then…because statement you can test with data."},
+iv:{t:"What is the independent variable (the one you change on purpose)?",o:["Number of bubbles per minute","Distance from the lamp to the plant (cm)","Water temperature","Type of plant"],a:1,w:"You change the lamp distance, so it is the independent variable."},
+dv:{t:"What is the dependent variable (the one you measure)?",o:["Distance from the lamp","Amount of baking soda","Number of bubbles per minute","Size of the beaker"],a:2,w:"Bubbles per minute depend on the light. Each bubble is oxygen released by photosynthesis."},
+ctl:{t:"Which setup is the best control group?",o:["Elodea placed closest to the lamp","Elodea in a tube wrapped in foil (no light)","A tube with no water","Elodea under a different color lamp"],a:1,w:"A control is the comparison group with the factor removed. Foil blocks light, so we see what happens with none."},
+rep:{t:"Why should you repeat each distance more than once?",o:["To make the lab take longer","To average out random variation and make results more reliable","Because the first trial never counts","To change the independent variable"],a:1,w:"Repeated trials reduce the effect of random error."},
+gx:{t:"Which variable goes on the x-axis?",o:["Bubbles per minute","Distance from lamp (cm)","Trial number"],a:1,w:"The independent variable goes on the x-axis."},
+gy:{t:"Which variable goes on the y-axis?",o:["Bubbles per minute","Distance from lamp (cm)","Date"],a:0,w:"The dependent variable goes on the y-axis."},
+gt:{t:"Which graph type best shows how one number changes as another number changes?",o:["Line graph (or scatter plot)","Pie chart","Bar graph of names"],a:0,w:"Both variables are numbers, so a line graph or scatter plot shows the trend."},
+tr:{t:"What trend does your data show? As distance from the lamp increases, bubbles per minute…",o:["increase","decrease","stay the same"],a:1,w:"Farther from the lamp means less light, so fewer bubbles."}
+};
+const CON=["Water temperature","Same-sized sprig of Elodea","Amount of baking soda (CO₂ source) in the water","Same lamp bulb (brightness)","Length of time bubbles are counted (1 minute)","Distance from the lamp","Number of bubbles counted"];
+function mc(id){const q=QS[id],a=S.ans[id];return `<div class="q"><b>${q.t}</b>`+q.o.map((o,i)=>`<label class="opt ${a==null?"":i==q.a?"ok":i==a?"no":""}"><input type="radio" name="${id}" ${a!=null?"disabled":""} ${a===i?"checked":""} onchange="pick('${id}',${i})"> ${o}</label>`).join("")+(a==null?"":`<p class="fb ${a==q.a?"g":"b"}">${a==q.a?"Correct! ":"Not quite. "}${q.w}</p>`)+`</div>`}
+function pick(id,i){S.ans[id]=i;show()}
+function show(){const y=scrollY;document.getElementById("nav").innerHTML=T.map((t,i)=>`<button class="${i==S.tab?"on":""}" onclick="go(${i})">${t}</button>`).join("");const f=[bg,plan,exp,graph,cer,res][S.tab];document.getElementById("app").innerHTML=f();if(S.tab==2)drawTube(30,false,0,[]);if(S.tab==3)drawGraph();scrollTo(0,y)}
+function go(i){S.tab=i;show();scrollTo(0,0)}
+function bg(){return `<div class="card"><h2>Background</h2>
+<p><b>Photosynthesis</b> is how plants, algae and some bacteria turn light energy into chemical energy. It happens in chloroplasts, where <b>chlorophyll</b> absorbs light.</p>
+<p style="font-size:1.1rem"><b>6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ (glucose) + 6O₂</b></p>
+<p><b>Elodea</b> is a water plant. In bright light it releases oxygen gas as bubbles from its cut stem. Counting bubbles per minute is a simple way to estimate the <b>rate of photosynthesis</b>.</p>
+<p><b>Light intensity</b> drops quickly as you move away from a lamp. The farther the lamp, the less light energy reaches the plant.</p>
+<p>A little <b>baking soda</b> in the water gives the plant CO₂ to use, so CO₂ does not run out.</p></div>
+<div class="card"><h2>Vocabulary</h2><ul>
+<li><b>Independent variable:</b> the one factor you change on purpose.</li>
+<li><b>Dependent variable:</b> what you measure; it responds to the change.</li>
+<li><b>Control group:</b> a comparison group where the tested factor is removed or not applied.</li>
+<li><b>Constants (controlled variables):</b> everything else you keep the same.</li>
+<li><b>Trial:</b> one run of the test. Repeat trials to improve reliability.</li>
+<li><b>CER:</b> <i>Claim</i> (answer the question), <i>Evidence</i> (specific data), <i>Reasoning</i> (science that links the data to the claim).</li></ul></div>
+<div class="card"><h2>The lab</h2><p><b>Question:</b> How does the distance between a lamp and an Elodea plant affect the rate of photosynthesis?</p><p>Part 1: plan the investigation. Part 2: run trials and collect data. Part 3: graph. Part 4: write a CER. Part 5: see your score. Each multiple-choice question is graded the moment you answer.</p><button class="pri" onclick="go(1)">Start Part 1 →</button></div>`}
+function plan(){let h=`<div class="card"><h2>Part 1: Plan the experiment</h2><p class="mut">Question: How does lamp distance affect photosynthesis in Elodea?</p></div>`;["hyp","iv","dv","ctl"].forEach(k=>h+=mc(k));
+h+=`<div class="q"><b>Select ALL the constants (things you must keep the same).</b><div id="cons">`+CON.map((c,i)=>`<label class="opt ${S.conDone?(i<5?"ok":S.con.includes(i)?"no":""):""}"><input type="checkbox" ${S.conDone?"disabled":""} ${S.con.includes(i)?"checked":""} onchange="tcon(${i},this.checked)"> ${c}</label>`).join("")+`</div>`;
+if(!S.conDone)h+=`<button class="pri" onclick="S.conDone=true;show()">Check constants</button>`;else{const p=conPts();h+=`<p class="fb ${p==2?"g":"b"}">${p==2?"Correct! ":"Review: "}The first five are constants. Distance is the independent variable and bubble count is the dependent variable, so neither is a constant.</p>`}
+h+=`</div>`+mc("rep")+`<button class="pri" onclick="go(2)">Go to Part 2 →</button>`;return h}
+function tcon(i,on){S.con=S.con.filter(x=>x!=i);if(on)S.con.push(i)}
+function conPts(){const c=S.con.filter(i=>i<5).length,w=S.con.filter(i=>i>=5).length;return(w==0&&c>=4)?2:(c-w>=3?1:0)}
+function exp(){const n=S.data.length;return `<div class="card"><h2>Part 2: Run the experiment</h2>
+<p>Pick a setup, then click <b>Run 1-minute count</b>. Each run is time-lapsed. Plan your trials: use several distances, repeat them, and include a control. You can do up to 20 runs.</p>
+<div class="wrap"><canvas id="tube" width="560" height="190"></canvas></div>
+<div class="row"><label>Setup: <select id="dsel" onchange="drawTube(this.value==='dark'?30:+this.value,this.value==='dark',0,[])"><option value="dark">Control: foil-wrapped (no light)</option>${D.map(d=>`<option value="${d}" ${d==30?"selected":""}>Lamp at ${d} cm</option>`).join("")}</select></label>
+<button class="pri" id="runb" onclick="run()" ${n>=20?"disabled":""}>▶ Run 1-minute count</button>
+<span>Bubbles: <b id="cnt">0</b></span></div></div>
+<div class="card"><h2>Data table</h2>${n?`<div class="wrap"><table><tr><th>Run</th><th>Setup</th><th>Distance (cm)</th><th>Bubbles / min</th><th></th></tr>`+S.data.map((r,i)=>`<tr><td>${i+1}</td><td>${r.dark?"Control (foil)":"Light"}</td><td>${r.dark?"—":r.d}</td><td>${r.b}</td><td><button onclick="S.data.splice(${i},1);show()">✕</button></td></tr>`).join("")+`</table></div>`:`<p class="mut">No data yet.</p>`}
+<p><button class="pri" onclick="go(3)">Go to Part 3 →</button></p></div>`}
+let busy=false;
+function gauss(){return(Math.random()+Math.random()+Math.random()-1.5)/1.5}
+function rate(d,dark){if(dark)return Math.max(0,Math.round(0.6+gauss()*1.2));const I=1/Math.pow(d/10,2);return Math.max(0,Math.round(40*I/(I+0.15)*(1+0.09*gauss())))}
+function drawTube(d,dark,k,bub){const c=document.getElementById("tube");if(!c)return;const x=c.getContext("2d"),st=getComputedStyle(document.documentElement),ink=st.getPropertyValue("--ink"),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+const tx=470,lx=tx-18-d*7.6;x.fillStyle="#f2c230";x.beginPath();x.arc(lx,95,16,0,7);x.fill();x.fillStyle=ink;x.fillRect(lx-24,88,10,14);
+if(!dark){x.strokeStyle="rgba(242,194,48,.5)";x.lineWidth=2;for(let a=-.5;a<=.5;a+=.25){x.beginPath();x.moveTo(lx+18,95);x.lineTo(tx-30,95+Math.tan(a)*(tx-30-lx)*.18);x.stroke()}}
+x.strokeStyle=ink;x.lineWidth=2;x.fillStyle="rgba(120,190,230,.3)";x.fillRect(tx-30,30,60,140);x.strokeRect(tx-30,30,60,140);
+x.strokeStyle="#2f8f4e";x.lineWidth=3;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(tx+i*5,160);x.quadraticCurveTo(tx+i*12,110,tx+i*8,70);x.stroke()}
+if(dark){x.fillStyle="rgba(120,120,120,.85)";x.fillRect(tx-31,30,62,140);x.fillStyle="#fff";x.font="12px sans-serif";x.fillText("FOIL",tx-14,105)}
+x.fillStyle=ink;x.font="13px sans-serif";x.fillText(dark?"No light":"Lamp distance: "+d+" cm",20,185);
+x.fillStyle="rgba(255,255,255,.9)";x.strokeStyle="#4a90c2";bub.forEach(b=>{x.beginPath();x.arc(b.x,b.y,3,0,7);x.fill();x.stroke()})}
+function run(){if(busy||S.data.length>=20)return;const v=document.getElementById("dsel").value,dark=v==="dark",d=dark?null:+v,tot=rate(d,dark),T0=performance.now(),DUR=2600,bub=[];let sp=0;busy=true;document.getElementById("runb").disabled=true;
+(function f(t){const p=Math.min(1,(t-T0)/DUR),want=Math.floor(tot*p);while(sp<want){bub.push({x:470+(Math.random()*16-8),y:150});sp++}bub.forEach(b=>b.y-=1.6);while(bub.length&&bub[0].y<35)bub.shift();drawTube(dark?30:d,dark,0,bub);document.getElementById("cnt").textContent=sp;if(p<1)requestAnimationFrame(f);else{busy=false;S.data.push({d,dark,b:tot});show()}})(T0)}
+function avgs(){const m={};S.data.filter(r=>!r.dark).forEach(r=>(m[r.d]=m[r.d]||[]).push(r.b));return Object.keys(m).map(k=>({d:+k,a:m[k].reduce((s,x)=>s+x,0)/m[k].length,n:m[k].length})).sort((p,q)=>p.d-q.d)}
+function graph(){if(!avgs().length)return `<div class="card"><h2>Part 3: Graph</h2><p>You need data first. Go back to Part 2 and run some trials.</p><button onclick="go(2)">← Part 2</button></div>`;
+return `<div class="card"><h2>Part 3: Graph your data</h2><p>Answer the questions, then your averaged data will be graphed.</p></div>`+mc("gx")+mc("gy")+mc("gt")+
+(S.ans.gx!=null&&S.ans.gy!=null?`<div class="card"><h3>Average bubbles per minute vs. distance</h3><div class="wrap"><canvas id="gr" width="560" height="320"></canvas></div><p class="mut">Each point is the average of your trials at that distance.</p></div>`+mc("tr"):"")+`<button class="pri" onclick="go(4)">Go to Part 4 →</button>`}
+function drawGraph(){const c=document.getElementById("gr");if(!c)return;const x=c.getContext("2d"),st=getComputedStyle(document.documentElement),ink=st.getPropertyValue("--ink"),ac=st.getPropertyValue("--acc"),A=avgs(),L=60,B=270,R=530,Tp=20,my=Math.max(10,Math.ceil(Math.max(...A.map(a=>a.a))/10)*10),px=d=>L+(R-L)*d/50,py=v=>B-(B-Tp)*v/my;
+x.clearRect(0,0,560,320);x.strokeStyle=ink;x.fillStyle=ink;x.font="12px sans-serif";x.lineWidth=1.5;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,B);x.lineTo(R,B);x.stroke();
+for(let d=0;d<=50;d+=10){x.fillText(d,px(d)-6,B+16)}for(let v=0;v<=my;v+=my/5){x.fillText(Math.round(v),L-26,py(v)+4);x.globalAlpha=.15;x.beginPath();x.moveTo(L,py(v));x.lineTo(R,py(v));x.stroke();x.globalAlpha=1}
+x.fillText("Distance from lamp (cm)",250,B+36);x.save();x.translate(14,200);x.rotate(-Math.PI/2);x.fillText("Bubbles per minute (average)",0,0);x.restore();
+x.strokeStyle=ac;x.fillStyle=ac;x.lineWidth=2.5;x.beginPath();A.forEach((a,i)=>i?x.lineTo(px(a.d),py(a.a)):x.moveTo(px(a.d),py(a.a)));x.stroke();A.forEach(a=>{x.beginPath();x.arc(px(a.d),py(a.a),5,0,7);x.fill()})}
+function cer(){const w=s=>s.trim().split(/\s+/).filter(Boolean).length;return `<div class="card"><h2>Part 4: Claim, Evidence, Reasoning</h2>
+<p><b>Question:</b> How does the distance between the lamp and Elodea affect the rate of photosynthesis?</p>
+<div class="tip"><b>Claim:</b> a one or two sentence answer to the question.<br><b>Evidence:</b> specific numbers from your data table or graph (distances and bubble counts), including the control.<br><b>Reasoning:</b> use the science (light energy, photosynthesis, oxygen) to explain WHY the data supports your claim.</div>
+${[["c","Claim"],["e","Evidence"],["r","Reasoning"]].map(([k,n])=>`<p><b>${n}</b></p><textarea ${S.cerDone?"disabled":""} oninput="S.cer.${k}=this.value">${S.cer[k]}</textarea>`).join("")}
+${S.cerDone?cerFb():`<p><button class="pri" onclick="if(S.cer.c.trim().split(/\\s+/).length<5||S.cer.e.trim().split(/\\s+/).length<8||S.cer.r.trim().split(/\\s+/).length<10){alert('Please write a bit more in each box.');return}S.cerDone=true;show()">Submit CER</button></p>`}</div>`}
+function cerPts(){const{c,e,r}=S.cer,has=x=>x.test.bind(x);let cp=0;if(c.trim().split(/\s+/).length>=5){cp=[/closer|nearer|farther|further|decreas|increas|more|less|higher|lower|fewer/i,/light|lamp|distance/i,/bubble|photosynth|rate|oxygen/i].filter(x=>x.test(c)).length;cp=cp>=3?2:cp==2?1:0}
+let ep=0;const nums=new Set(),add=v=>nums.add(String(Math.round(v)));S.data.forEach(r=>{add(r.b);if(!r.dark)add(r.d)});avgs().forEach(a=>add(a.a));const found=new Set((e.match(/\d+(\.\d+)?/g)||[]).map(n=>String(Math.round(+n))).filter(n=>nums.has(n)));ep=found.size>=3?2:found.size>=2?1:0;
+let rp=[/photosynthe/i,/light (energy|intensity)|energy|intensity|photon/i,/oxygen|O2|O₂|glucose|sugar/i,/chlorophyll|chloroplast/i,/rate|faster|slower/i].filter(x=>x.test(r)).length;rp=r.trim().split(/\s+/).length<10?0:rp>=3?2:rp==2?1:0;return[cp,ep,rp]}
+function cerFb(){const p=cerPts();return `<p class="fb g"><b>Submitted.</b> Auto-check: Claim ${p[0]}/2, Evidence ${p[1]}/2, Reasoning ${p[2]}/2. Your teacher may adjust these after reading your response.</p><button class="pri" onclick="go(5)">See Results →</button>`}
+function scores(){const g=k=>S.ans[k]===QS[k].a?1:0,dd=S.data,ds=new Set(dd.filter(r=>!r.dark).map(r=>r.d)),A=avgs();
+const pl=[["Hypothesis",g("hyp"),1],["Independent variable",g("iv"),1],["Dependent variable",g("dv"),1],["Control group",g("ctl"),1],["Constants",S.conDone?conPts():0,2],["Repeated trials",g("rep"),1]];
+const da=[["4+ different distances",ds.size>=4?1:0,1],["Repeated trials (2+ runs at 3+ distances)",A.filter(a=>a.n>=2).length>=3?1:0,1],["Includes a no-light control",dd.some(r=>r.dark)?1:0,1],["Wide range (30+ cm)",ds.size&&Math.max(...ds)-Math.min(...ds)>=30?1:0,1]];
+const gr=[["X-axis",g("gx"),1],["Y-axis",g("gy"),1],["Graph type",g("gt"),1],["Trend",g("tr"),1]];
+const cp=S.cerDone?cerPts():[0,0,0],ce=[["Claim",cp[0],2],["Evidence",cp[1],2],["Reasoning",cp[2],2]];
+return[["Part 1 · Planning",pl],["Part 2 · Data collection",da],["Part 3 · Graphing",gr],["Part 4 · CER (auto-check)",ce]]}
+function res(){const sc=scores();let t=0,m=0;const rows=sc.map(([n,it])=>{const a=it.reduce((s,x)=>s+x[1],0),b=it.reduce((s,x)=>s+x[2],0);t+=a;m+=b;return `<div class="card"><h3>${n}: ${a}/${b}</h3><table>`+it.map(x=>`<tr><td>${x[1]>=x[2]?"✅":x[1]>0?"🟡":"❌"} ${x[0]}</td><td>${x[1]}/${x[2]}</td></tr>`).join("")+`</table></div>`}).join("");
+const rep=`PHOTOSYNTHESIS LAB REPORT\nName: ${S.name||"(no name)"}\nTOTAL: ${t}/${m}\n`+sc.map(([n,it])=>`${n}: ${it.map(x=>x[0]+" "+x[1]+"/"+x[2]).join("; ")}`).join("\n")+`\n\nDATA (distance cm: bubbles/min)\n`+(S.data.map(r=>(r.dark?"control":r.d)+": "+r.b).join("; ")||"none")+`\n\nCLAIM: ${S.cer.c}\nEVIDENCE: ${S.cer.e}\nREASONING: ${S.cer.r}`;window.REP=rep;
+return `<div class="card"><h2>Part 5: Results</h2><p class="big">${t} / ${m}</p><p>${S.name?"Name: <b>"+S.name.replace(/</g,"&lt;")+"</b>":"Add your name at the top of the page."} ${S.cerDone?"":"<br><b>CER not submitted yet.</b>"}</p></div>${rows}
+<div class="card"><h2>Your CER</h2><p><b>Claim:</b> ${esc(S.cer.c)}</p><p><b>Evidence:</b> ${esc(S.cer.e)}</p><p><b>Reasoning:</b> ${esc(S.cer.r)}</p>
+<div class="tip"><b>Teacher CER rubric (2 / 1 / 0):</b> Claim answers the question and states a direction. Evidence cites specific data (distances and counts, control). Reasoning links data to light energy and photosynthesis. The auto-check above looks for numbers and key terms, so adjust by hand if needed.</div></div>
+<div class="card"><h2>Turn it in</h2><p>Copy this report and paste it into your LMS or email, or show your teacher your screen.</p><textarea id="rep" readonly style="min-height:140px">${esc(rep)}</textarea><p><button class="pri" onclick="cp()">Copy report</button> <span id="cpm" class="mut"></span></p></div>`}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function cp(){const t=document.getElementById("rep");t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}try{if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value);ok=true}}catch(e){}document.getElementById("cpm").textContent=ok?"Copied!":"Press Ctrl+C (or hold and copy) to copy."}
+show();
+</script></body></html>
